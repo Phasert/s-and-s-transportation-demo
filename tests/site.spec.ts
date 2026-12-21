@@ -182,7 +182,7 @@ test("homepage has one driving sequence and distinct service and gallery photogr
     );
   expect(new Set(pictures).size).toBe(pictures.length);
 });
-test("the coastal convoy carries three different loaded trucks across the homepage", async ({
+test("the coastal convoy drives continuously in two lanes with clear gaps", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -190,7 +190,9 @@ test("the coastal convoy carries three different loaded trucks across the homepa
   const convoy = page.locator(".convoy-route");
   await convoy.scrollIntoViewIfNeeded();
   const trucks = convoy.locator(".convoy-truck");
-  await expect(trucks).toHaveCount(3);
+  await expect(trucks).toHaveCount(6);
+  await expect(convoy.locator('[data-lane="near"]')).toHaveCount(3);
+  await expect(convoy.locator('[data-lane="far"]')).toHaveCount(3);
   const initial = await trucks.evaluateAll((elements) =>
     elements.map((element) => element.getBoundingClientRect().left),
   );
@@ -232,7 +234,7 @@ test("the coastal convoy carries three different loaded trucks across the homepa
         };
       }),
     );
-  expect(alignment).toHaveLength(6);
+  expect(alignment).toHaveLength(12);
   expect(
     alignment.every((rim) => rim.centered && rim.contained && rim.clipped),
   ).toBe(true);
@@ -240,9 +242,56 @@ test("the coastal convoy carries three different loaded trucks across the homepa
     page.getByRole("button", { name: "Play convoy animation" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Play convoy animation" }).click();
+  // Sample past the point where the old single run ended (9.2 seconds). Trucks
+  // may only jump back while hidden, and must never bunch up or leave the road
+  // empty.
+  const drive = await convoy.evaluate(async (section) => {
+    const elements = Array.from(section.querySelectorAll(".convoy-truck"));
+    const frame = section.getBoundingClientRect();
+    const read = () =>
+      elements
+        .map((element) => element.getBoundingClientRect())
+        .map(({ left, right }) => ({ left, right }));
+    let before = read();
+    let visibleJumps = 0;
+    let emptyFrames = 0;
+    let smallestGap = Infinity;
+    const end = performance.now() + 12000;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      const now = read();
+      now.forEach((truck, index) => {
+        const last = before[index];
+        if (
+          truck.left < last.left - 1 &&
+          (last.left < frame.right - 1 || truck.right > frame.left + 1)
+        )
+          visibleJumps++;
+      });
+      if (
+        !now.some(
+          (truck) => truck.right > frame.left && truck.left < frame.right,
+        )
+      )
+        emptyFrames++;
+      const ordered = [...now].sort((a, b) => a.left - b.left);
+      ordered.slice(1).forEach((truck, index) => {
+        smallestGap = Math.min(smallestGap, truck.left - ordered[index].right);
+      });
+      before = now;
+    }
+    return {
+      visibleJumps,
+      emptyFrames,
+      gapRatio: smallestGap / frame.width,
+    };
+  });
+  expect(drive.visibleJumps).toBe(0);
+  expect(drive.emptyFrames).toBe(0);
+  expect(drive.gapRatio).toBeGreaterThan(0.25);
   await expect(
-    page.getByRole("button", { name: "Replay convoy animation" }),
-  ).toBeVisible({ timeout: 12000 });
+    page.getByRole("button", { name: "Pause convoy animation" }),
+  ).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(convoy).not.toBeInViewport();
   await convoy.locator(".convoy-visibility").scrollIntoViewIfNeeded();
@@ -251,6 +300,7 @@ test("the coastal convoy carries three different loaded trucks across the homepa
   ).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".convoy-control")).toBeHidden();
+  await expect(convoy.locator(".convoy-truck:visible")).toHaveCount(3);
 });
 
 test("convoy autoplays when the truck lane becomes visible on mobile", async ({

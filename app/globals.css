@@ -1916,6 +1916,7 @@ p {
   inset: 0;
   overflow: hidden;
   z-index: 0;
+  container-type: size;
 }
 .convoy-visibility {
   position: absolute;
@@ -1925,29 +1926,37 @@ p {
 }
 .convoy-backdrop {
   position: absolute;
-  inset: 0 -5%;
-  will-change: transform;
+  inset: 0;
 }
 .convoy-backdrop img {
   object-position: 60% bottom;
 }
+/* --road is the rendered height of the 3:1 road photograph, so both lanes stay
+   on the tarmac at any width. The far lane is smaller to match perspective. */
 .convoy-truck {
+  --road: max(100cqh, 33.334cqw);
+  --lane-scale: 1;
   position: absolute;
   left: 0;
-  bottom: 15%;
+  bottom: calc(var(--road) * 0.15);
+  z-index: 2;
+  width: calc(var(--truck-width) * var(--lane-scale));
+  transform: translateX(-110%);
   will-change: transform;
 }
+.convoy-truck[data-lane="far"] {
+  --lane-scale: 0.76;
+  bottom: calc(var(--road) * 0.253);
+  z-index: 1;
+}
 .convoy-covered {
-  width: 23%;
-  transform: translateX(-12vw);
+  --truck-width: 23%;
 }
 .convoy-materials {
-  width: 30%;
-  transform: translateX(-48vw);
+  --truck-width: 30%;
 }
 .convoy-goods {
-  width: 32%;
-  transform: translateX(-85vw);
+  --truck-width: 32%;
 }
 .convoy-truck .truck-body {
   filter: brightness(0.95) saturate(0.96);
@@ -2039,11 +2048,11 @@ p {
   height: 2px;
   background: #ffffff60;
   flex: 1;
+  overflow: hidden;
 }
 .convoy-progress {
   height: 100%;
   background: var(--accent);
-  transform-origin: left;
 }
 @media (max-width: 680px) {
   .convoy-route {
@@ -2064,16 +2073,13 @@ p {
     font-size: 0.94rem;
   }
   .convoy-covered {
-    width: 58%;
-    transform: translateX(-32vw);
+    --truck-width: 58%;
   }
   .convoy-materials {
-    width: 76%;
-    transform: translateX(-113vw);
+    --truck-width: 76%;
   }
   .convoy-goods {
-    width: 82%;
-    transform: translateX(-200vw);
+    --truck-width: 82%;
   }
   .convoy-footer {
     gap: 9px;
@@ -2093,17 +2099,21 @@ p {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .convoy-covered {
-    left: 4%;
+  /* One still truck of each type, with the middle one in the far lane. */
+  .convoy-truck {
     transform: none;
   }
+  .convoy-truck:nth-of-type(n + 5) {
+    display: none;
+  }
+  .convoy-covered {
+    left: 4%;
+  }
   .convoy-materials {
-    left: 29%;
-    transform: none;
+    left: 33%;
   }
   .convoy-goods {
     left: 62%;
-    transform: none;
   }
   .convoy-control {
     display: none;
@@ -2114,13 +2124,13 @@ p {
 }
 @media (max-width: 680px) and (prefers-reduced-motion: reduce) {
   .convoy-covered {
-    width: 24%;
+    --truck-width: 24%;
   }
   .convoy-materials {
-    width: 30%;
+    --truck-width: 30%;
   }
   .convoy-goods {
-    width: 32%;
+    --truck-width: 32%;
   }
 }
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, MapPin, Pause, Play } from "lucide-react";
 import gsap from "gsap";
 import { Tag } from "./common";
 
@@ -43,11 +43,23 @@ const vehicles = [
   },
 ] as const;
 
-type Playback = "ready" | "playing" | "paused" | "complete";
+// The convoy alternates lanes, so every vehicle type drives in both of them.
+// The order here is the driving order, from the lead truck to the last.
+const convoy = [
+  { vehicle: vehicles[0], lane: "near" },
+  { vehicle: vehicles[1], lane: "far" },
+  { vehicle: vehicles[2], lane: "near" },
+  { vehicle: vehicles[0], lane: "far" },
+  { vehicle: vehicles[1], lane: "near" },
+  { vehicle: vehicles[2], lane: "far" },
+] as const;
+
+type Playback = "ready" | "playing" | "paused";
+type Drive = { play: () => void; pause: () => void };
 
 export function ConvoyRoute() {
   const section = useRef<HTMLElement>(null);
-  const drive = useRef<gsap.core.Timeline | null>(null);
+  const drive = useRef<Drive | null>(null);
   const pausedByUser = useRef(false);
   const [playback, setPlayback] = useState<Playback>("ready");
   const [assetsReady, setAssetsReady] = useState(false);
@@ -86,57 +98,105 @@ export function ConvoyRoute() {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const track = root.querySelector<HTMLElement>(".convoy-track")!;
+      const progress = root.querySelector<HTMLElement>(".convoy-progress")!;
       const trucks = Array.from(
         track.querySelectorAll<HTMLElement>(".convoy-truck"),
-      );
-      const background = track.querySelector<HTMLElement>(".convoy-backdrop")!;
-      const progress = root.querySelector<HTMLElement>(".convoy-progress")!;
-      const geometry = () => {
-        const width = track.clientWidth;
-        const gap = width * 0.045;
-        const sizes = trucks.map((truck) => truck.clientWidth);
-        const starts = [-sizes[0] * 0.55];
-        for (let index = 1; index < sizes.length; index++) {
-          starts.push(starts[index - 1] - sizes[index] - gap);
-        }
-        const distance = width - sizes.at(-1)! - gap - starts.at(-1)!;
-        return { starts, distance };
-      };
+      ).map((element, index) => ({
+        element,
+        rims: Array.from(element.querySelectorAll<HTMLElement>(".convoy-rim")),
+        diameter: convoy[index].vehicle.diameter,
+        width: 0,
+        offset: 0,
+      }));
 
-      const timeline = gsap.timeline({
-        paused: true,
-        defaults: { duration: 9.2, ease: "sine.inOut" },
-        onStart: () => setPlayback("playing"),
-        onComplete: () => setPlayback("complete"),
-      });
-      trucks.forEach((truck, index) => {
-        timeline.fromTo(
-          truck,
-          {
-            x: () => geometry().starts[index],
-          },
-          {
-            x: () => geometry().starts[index] + geometry().distance,
-          },
-          0,
+      // Distances are fractions of the track width, so a resize keeps every
+      // truck in place. The loop is always longer than the track plus the
+      // longest truck, which keeps each jump back to the start out of sight.
+      let trackWidth = 0;
+      let loop = 1;
+      let longest = 0;
+      let speed = 0;
+      let travelled = 0;
+      const motion = { rate: 0 };
+
+      function measure() {
+        trackWidth = track.clientWidth;
+        if (!trackWidth) return;
+        let total = 0;
+        longest = 0;
+        trucks.forEach((truck) => {
+          truck.width =
+            truck.element.getBoundingClientRect().width / trackWidth;
+          total += truck.width;
+          longest = Math.max(longest, truck.width);
+        });
+        const gap = Math.max(
+          trackWidth <= 680 ? 0.5 : 0.28,
+          (1 + longest - total) / trucks.length,
         );
-        timeline.fromTo(
-          truck.querySelectorAll(".convoy-rim"),
-          {
-            rotation: 0,
-          },
-          {
-            rotation: () =>
-              (geometry().distance /
-                (Math.PI * truck.clientWidth * vehicles[index].diameter)) *
-              360,
-          },
-          0,
-        );
-      });
-      timeline.fromTo(background, { xPercent: 3 }, { xPercent: -3 }, 0);
-      timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1 }, 0);
-      drive.current = timeline;
+        loop = total + gap * trucks.length;
+        speed = 0.11 + 60 / trackWidth;
+        // Open with the lead truck already well into the scene.
+        let front = 0.92;
+        trucks.forEach((truck) => {
+          truck.offset = front - truck.width;
+          front = truck.offset - gap;
+        });
+      }
+
+      function render() {
+        if (!trackWidth) return;
+        const wrap = gsap.utils.wrap(-longest, loop - longest);
+        trucks.forEach((truck) => {
+          const x = wrap(truck.offset + travelled) * trackWidth;
+          const turn =
+            ((travelled / (Math.PI * truck.width * truck.diameter)) % 1) * 360;
+          truck.element.style.transform = `translate3d(${x}px, 0, 0)`;
+          truck.rims.forEach((rim) => {
+            rim.style.transform = `rotate(${turn}deg)`;
+          });
+        });
+        // The route line fills towards Tobago, then clears in the same
+        // direction, so it has no visible restart either.
+        const phase = ((travelled * 2) / loop + 0.5) % 1;
+        progress.style.transform = `translateX(${phase * 200 - 100}%)`;
+      }
+
+      function tick(_time: number, deltaTime: number) {
+        travelled += (speed * motion.rate * Math.min(deltaTime, 100)) / 1000;
+        render();
+      }
+      function stop() {
+        gsap.killTweensOf(motion);
+        gsap.ticker.remove(tick);
+        motion.rate = 0;
+      }
+      const controls: Drive = {
+        // Pull away and brake smoothly; cruise at a constant speed between.
+        play() {
+          gsap.ticker.add(tick);
+          gsap.to(motion, {
+            rate: 1,
+            duration: 1.4,
+            ease: "sine.inOut",
+            overwrite: true,
+          });
+          setPlayback("playing");
+        },
+        pause() {
+          gsap.to(motion, {
+            rate: 0,
+            duration: 0.9,
+            ease: "sine.out",
+            overwrite: true,
+            onComplete: stop,
+          });
+          setPlayback("paused");
+        },
+      };
+      drive.current = controls;
+      measure();
+      render();
 
       // Observe the driving lane itself. Watching the heading can start and
       // finish the animation before a visitor on a phone reaches the trucks.
@@ -153,34 +213,40 @@ export function ConvoyRoute() {
                 !active ||
                 !inView ||
                 pausedByUser.current ||
-                drive.current !== timeline
+                drive.current !== controls
               )
                 return;
-              if (timeline.progress() >= 1) timeline.restart();
-              else timeline.play();
-              setPlayback("playing");
+              controls.play();
             });
-          } else if (timeline.isActive()) {
-            timeline.pause();
-            setPlayback("paused");
+          } else {
+            stop();
+            setPlayback((current) =>
+              current === "playing" ? "paused" : current,
+            );
           }
         },
         { threshold: [0, 0.15] },
       );
       visibility.observe(root.querySelector(".convoy-visibility")!);
-      let width = track.clientWidth;
       const resize = new ResizeObserver(() => {
-        if (width === track.clientWidth) return;
-        width = track.clientWidth;
-        const progress = timeline.progress();
-        timeline.invalidate().progress(progress);
+        if (trackWidth === track.clientWidth) return;
+        measure();
+        render();
       });
       resize.observe(track);
       return () => {
         resize.disconnect();
         visibility.disconnect();
-        timeline.kill();
+        stop();
         drive.current = null;
+        // Hand the trucks back to the stylesheet's still arrangement.
+        progress.style.transform = "";
+        trucks.forEach((truck) => {
+          truck.element.style.transform = "";
+          truck.rims.forEach((rim) => {
+            rim.style.transform = "";
+          });
+        });
       };
     });
     return () => {
@@ -191,31 +257,14 @@ export function ConvoyRoute() {
   }, []);
 
   function controlPlayback() {
-    const timeline = drive.current;
-    if (!timeline) return;
-    if (timeline.progress() >= 1) {
-      pausedByUser.current = false;
-      timeline.restart();
-      setPlayback("playing");
-    } else if (timeline.paused()) {
-      pausedByUser.current = false;
-      timeline.play();
-      setPlayback("playing");
-    } else {
-      pausedByUser.current = true;
-      timeline.pause();
-      setPlayback("paused");
-    }
+    if (!drive.current) return;
+    pausedByUser.current = playback === "playing";
+    if (pausedByUser.current) drive.current.pause();
+    else drive.current.play();
   }
 
-  const action =
-    playback === "playing"
-      ? "Pause"
-      : playback === "complete"
-        ? "Replay"
-        : "Play";
-  const ControlIcon =
-    action === "Pause" ? Pause : action === "Replay" ? RotateCcw : Play;
+  const action = playback === "playing" ? "Pause" : "Play";
+  const ControlIcon = action === "Pause" ? Pause : Play;
 
   return (
     <section
@@ -228,10 +277,11 @@ export function ConvoyRoute() {
         <div className="convoy-backdrop">
           <Image src="/images/convoy-road.webp" alt="" fill sizes="100vw" />
         </div>
-        {vehicles.map((vehicle) => (
+        {convoy.map(({ vehicle, lane }) => (
           <div
-            key={vehicle.name}
+            key={vehicle.name + lane}
             className={`convoy-truck convoy-${vehicle.name}`}
+            data-lane={lane}
           >
             <div className="truck-shadow" />
             <Image
