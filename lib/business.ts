@@ -55,9 +55,36 @@ export const nav = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
+  { label: "Our Values", href: "/our-values" },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact", href: "/contact" },
 ];
+export const values = [
+  {
+    title: "Punctuality",
+    body: "Respecting your time through thoughtful planning and clear discussions about scheduling.",
+    detail:
+      "Every move has a timeline. Understanding preferred collection dates, delivery windows and access requirements helps us plan the journey around what matters to you.",
+  },
+  {
+    title: "Efficiency",
+    body: "Taking a practical approach to every load, from collection to delivery.",
+    detail:
+      "We believe transport begins with the right information. Knowing the cargo, dimensions and locations helps shape an appropriate transport arrangement and a more straightforward experience.",
+  },
+  {
+    title: "Commitment",
+    body: "Keeping the requirements of each job at the centre of the transport experience.",
+    detail:
+      "Whether it is everyday goods, building supplies or a delivery to Tobago, our focus is understanding the job and giving the details the attention they deserve.",
+  },
+  {
+    title: "Communication",
+    body: "An open conversation about the job, its requirements and the next steps.",
+    detail:
+      "Clear communication helps customers and transport providers work together. Sharing the details early makes it easier to discuss timing, availability and the practical arrangements for your load.",
+  },
+] as const;
 export const gallery = [
   {
     src: "/images/flatbed-cropped.jpg",

@@ -4,13 +4,13 @@ import { ArrowRight } from "lucide-react";
 import {
   ContactStrip,
   QuoteBanner,
-  RouteVisual,
   ServiceList,
   Tag,
   Values,
 } from "@/components/common";
 import { CinematicRoad } from "@/components/cinematic-road";
 import { Hero } from "@/components/hero";
+import { ConvoyRoute } from "@/components/convoy-route";
 import { gallery } from "@/lib/business";
 
 export default function Home() {
@@ -66,7 +66,7 @@ export default function Home() {
           <ServiceList />
         </div>
       </section>
-      <RouteVisual />
+      <ConvoyRoute />
       <section className="section">
         <div className="wrap">
           <div className="section-heading" data-reveal>
@@ -79,6 +79,9 @@ export default function Home() {
             </p>
           </div>
           <Values />
+          <Link href="/our-values" className="text-link">
+            Explore our values <ArrowRight size={19} />
+          </Link>
         </div>
       </section>
       <section className="section gallery-preview">

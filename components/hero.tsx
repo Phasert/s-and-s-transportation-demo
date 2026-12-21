@@ -161,13 +161,19 @@ export function Hero() {
         aria-hidden="true"
       >
         <div className="hero-driving-backdrop">
-          <Image
-            src="/images/hero-road-scene.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-          />
+          <picture>
+            <source
+              media="(max-width: 680px)"
+              srcSet="/images/hero-road-mobile.webp"
+            />
+            <Image
+              src="/images/hero-road-scene.webp"
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+            />
+          </picture>
         </div>
         <div className="hero-driving-foreground">
           <Image

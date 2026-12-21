@@ -5,11 +5,11 @@ import {
   ArrowRight,
   MapPin,
   Route,
-  MessageSquare,
-  ClipboardCheck,
-  CalendarCheck,
+  Clock3,
+  Zap,
+  ShieldCheck,
 } from "lucide-react";
-import { services, phone } from "@/lib/business";
+import { services, phone, values } from "@/lib/business";
 
 export function Tag({ children }: { children: React.ReactNode }) {
   return (
@@ -143,31 +143,19 @@ export function RouteVisual() {
   );
 }
 export function Values() {
+  const icons = [Clock3, Zap, ShieldCheck];
   return (
     <div className="values-grid">
-      {[
-        {
-          icon: MessageSquare,
-          title: "Clear communication",
-          body: "Share the details of your job and keep the conversation focused on what is needed.",
-        },
-        {
-          icon: ClipboardCheck,
-          title: "A straightforward enquiry",
-          body: "Specify your cargo, pickup and delivery information in one simple request.",
-        },
-        {
-          icon: CalendarCheck,
-          title: "Thoughtful planning",
-          body: "Discuss dates, access and the practical requirements of your load.",
-        },
-      ].map(({ icon: Icon, title, body }) => (
-        <article key={title} data-reveal>
-          <Icon size={34} strokeWidth={1.4} />
-          <h3>{title}</h3>
-          <p>{body}</p>
-        </article>
-      ))}
+      {values.slice(0, 3).map(({ title, body }, index) => {
+        const Icon = icons[index];
+        return (
+          <article key={title} data-reveal>
+            <Icon size={34} strokeWidth={1.4} />
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </article>
+        );
+      })}
     </div>
   );
 }

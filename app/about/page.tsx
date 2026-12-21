@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import {
   PageIntro,
   QuoteBanner,
@@ -53,6 +55,9 @@ export default function About() {
           <Tag>OUR APPROACH</Tag>
           <h2>Clear from the start.</h2>
           <Values />
+          <Link className="text-link" href="/our-values">
+            Explore our values <ArrowRight size={19} />
+          </Link>
         </div>
       </section>
       <QuoteBanner />

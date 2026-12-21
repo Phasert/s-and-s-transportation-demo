@@ -9,6 +9,8 @@
   --muted: #6b6e6d;
   --line: #d9d8d2;
   --display: "Barlow Condensed", Impact, sans-serif;
+  --headline: "Anton", Impact, sans-serif;
+  --navigation: "Space Grotesk", Arial, sans-serif;
   --body: "DM Sans", Arial, sans-serif;
 }
 * {
@@ -169,9 +171,10 @@ p {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.45vw, 40px);
+  gap: clamp(16px, 2.05vw, 32px);
 }
 .desktop-nav a {
+  font-family: var(--navigation);
   font-size: 0.91rem;
   color: #dcdedb;
   font-weight: 600;
@@ -1332,7 +1335,7 @@ p {
     gap: 27px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .desktop-nav,
   .header-cta {
     display: none;
@@ -1369,6 +1372,8 @@ p {
   .mobile-nav .button {
     margin-top: 15px;
   }
+}
+@media (max-width: 900px) {
   .hero {
     min-height: calc(85svh - 74px);
   }
@@ -2159,5 +2164,381 @@ p {
   }
   .hero-driving .hero-foot-inner > a {
     margin-left: auto;
+  }
+}
+
+/* A distinctive display pairing with a geometric navigation face. */
+.site-header .header-cta,
+.mobile-nav,
+.hero-playback {
+  font-family: var(--navigation);
+}
+.hero-driving h1 {
+  font-family: var(--headline);
+  font-size: clamp(4.15rem, 7.55vw, 8.8rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.027em;
+}
+.hero-driving .hero-title-line em {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.13em;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  padding-right: 0.075em;
+}
+.hero-driving .hero-title-line {
+  padding-block: 0.055em;
+  margin-block: -0.055em;
+}
+.hero-driving-backdrop picture {
+  display: contents;
+}
+@media (max-width: 1100px) {
+  .site-header .nav-inner {
+    height: 74px;
+  }
+}
+@media (max-width: 900px) {
+  .hero-driving h1 {
+    font-size: clamp(3.7rem, 9.2vw, 6.8rem);
+  }
+}
+@media (max-width: 680px) {
+  .site-header .nav-inner {
+    height: 68px;
+  }
+  .hero-driving h1 {
+    font-size: clamp(2.65rem, 12.3vw, 5rem);
+    line-height: 1.06;
+  }
+  .hero-driving-backdrop {
+    inset: 0 -5%;
+  }
+  .hero-driving-backdrop img {
+    object-position: 50% 100%;
+  }
+  .hero-driving-foreground {
+    display: none;
+  }
+  .hero-driving-truck {
+    width: 91%;
+    bottom: 15%;
+  }
+}
+
+/* The coastal convoy uses separate vehicle images and rotating wheel rims. */
+.convoy-route {
+  position: relative;
+  min-height: clamp(530px, 39vw, 680px);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--graphite);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.convoy-track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.convoy-backdrop {
+  position: absolute;
+  inset: 0 -5%;
+  will-change: transform;
+}
+.convoy-backdrop img {
+  object-position: 60% bottom;
+}
+.convoy-truck {
+  position: absolute;
+  left: 0;
+  bottom: 15%;
+  will-change: transform;
+}
+.convoy-covered {
+  width: 23%;
+  transform: translateX(-12vw);
+}
+.convoy-materials {
+  width: 30%;
+  transform: translateX(-48vw);
+}
+.convoy-goods {
+  width: 32%;
+  transform: translateX(-85vw);
+}
+.convoy-truck .truck-body {
+  filter: brightness(0.95) saturate(0.96);
+}
+.convoy-truck .truck-shadow {
+  filter: blur(5px);
+}
+.convoy-route[data-ready="false"] .convoy-rim {
+  opacity: 0;
+}
+.convoy-rim {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-size: 100% 100%;
+  background-position: center;
+  transform: translate(-50%, -50%);
+  filter: brightness(0.95) saturate(0.96);
+  z-index: 2;
+  will-change: transform;
+}
+.convoy-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(120deg, #0a171de8 0%, #162b35b9 26%, transparent 62%),
+    linear-gradient(0deg, #101615dc 0%, transparent 20%);
+}
+.convoy-copy {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(42px, 5.2vw, 76px);
+  pointer-events: none;
+}
+.convoy-copy h2 {
+  font-size: clamp(3.9rem, 6.1vw, 7rem);
+}
+.convoy-copy h2 em {
+  font-style: italic;
+  font-weight: 800;
+}
+.convoy-copy p {
+  color: #f1f1ec;
+  max-width: 415px;
+  text-shadow: 0 2px 8px #0009;
+}
+.convoy-copy a {
+  pointer-events: auto;
+  margin-top: 14px;
+}
+.convoy-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+  gap: 30px;
+  padding-bottom: 17px;
+}
+.convoy-route-strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(570px, 70%);
+  font-family: var(--navigation);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+.convoy-route-strip span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.convoy-route-strip svg {
+  color: var(--accent);
+}
+.convoy-progress-track {
+  height: 2px;
+  background: #ffffff60;
+  flex: 1;
+}
+.convoy-progress {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+@media (max-width: 680px) {
+  .convoy-route {
+    min-height: 535px;
+  }
+  .convoy-backdrop img {
+    object-position: 63% bottom;
+  }
+  .convoy-shade {
+    background:
+      linear-gradient(180deg, #0e1b23ee 0%, #152b32b0 38%, transparent 75%),
+      linear-gradient(0deg, #111816dd 0%, transparent 21%);
+  }
+  .convoy-copy h2 {
+    font-size: clamp(3.55rem, 11.5vw, 5.2rem);
+  }
+  .convoy-copy p {
+    font-size: 0.94rem;
+  }
+  .convoy-covered {
+    width: 58%;
+    transform: translateX(-32vw);
+  }
+  .convoy-materials {
+    width: 76%;
+    transform: translateX(-113vw);
+  }
+  .convoy-goods {
+    width: 82%;
+    transform: translateX(-200vw);
+  }
+  .convoy-footer {
+    gap: 9px;
+  }
+  .convoy-route-strip {
+    gap: 7px;
+    flex: 1;
+    font-size: 0.65rem;
+    letter-spacing: 0.03em;
+  }
+  .convoy-route-strip svg {
+    width: 12px;
+  }
+  .convoy-control {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .convoy-covered {
+    left: 4%;
+    transform: none;
+  }
+  .convoy-materials {
+    left: 29%;
+    transform: none;
+  }
+  .convoy-goods {
+    left: 62%;
+    transform: none;
+  }
+  .convoy-control {
+    display: none;
+  }
+  .convoy-route-strip {
+    width: 100%;
+  }
+}
+@media (max-width: 680px) and (prefers-reduced-motion: reduce) {
+  .convoy-covered {
+    width: 24%;
+  }
+  .convoy-materials {
+    width: 30%;
+  }
+  .convoy-goods {
+    width: 32%;
+  }
+}
+
+/* Our Values is a dedicated editorial page, using the company photo and
+   four readable principles rather than statistics or invented guarantees. */
+.values-hero {
+  background: var(--coal);
+  color: white;
+  padding: clamp(48px, 5.5vw, 88px) 0;
+  border-bottom: 5px solid var(--accent);
+}
+.values-hero-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.1fr;
+  align-items: center;
+  gap: clamp(30px, 6vw, 90px);
+}
+.values-hero-copy h1 {
+  font-family: var(--headline);
+  font-size: clamp(4.2rem, 8vw, 8.1rem);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.values-hero-copy h1 span {
+  display: block;
+  color: var(--accent);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.96;
+}
+.values-hero-copy p {
+  color: #ced3ce;
+  font-size: 1.1rem;
+  max-width: 480px;
+  margin-top: 25px;
+}
+.values-hero-image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.values-hero-image img {
+  object-position: 46% center;
+}
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.principle-card {
+  padding: clamp(27px, 4.5vw, 64px);
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  min-height: 360px;
+}
+.principle-card:nth-child(2),
+.principle-card:nth-child(3) {
+  background: #eae7df;
+}
+.principle-card svg {
+  color: #a96910;
+  margin-bottom: 28px;
+}
+.principle-card h3 {
+  font-size: clamp(2.8rem, 4.6vw, 5.5rem);
+  overflow-wrap: break-word;
+}
+.principle-card p {
+  max-width: 52ch;
+  font-size: 1rem;
+}
+.principle-card .principle-lead {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .values-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .values-hero-copy h1 {
+    font-size: clamp(3.8rem, 12vw, 6rem);
+  }
+  .values-hero-image {
+    aspect-ratio: 16 / 9;
+  }
+  .principles-grid {
+    grid-template-columns: 1fr;
+  }
+  .principle-card {
+    min-height: 0;
+  }
+  .principle-card:nth-child(3) {
+    background: transparent;
+  }
+  .principle-card:nth-child(4) {
+    background: #eae7df;
   }
 }

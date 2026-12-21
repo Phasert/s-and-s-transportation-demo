@@ -10,6 +10,7 @@ test("all pages and service details resolve; local images load", async ({
     "/services/general-transport",
     "/services/building-materials",
     "/services/tobago-deliveries",
+    "/our-values",
     "/gallery",
     "/quote",
     "/contact",
@@ -144,6 +145,7 @@ test("mobile menu, layout sizes, and reduced motion", async ({ page }) => {
     "/about",
     "/services",
     "/services/general-transport",
+    "/our-values",
     "/gallery",
     "/quote",
     "/contact",
@@ -249,29 +251,80 @@ test("the hero driving shot starts on page load and supports pause and replay", 
   await expect(heroTruck).toBeVisible();
 });
 
-test("the original scroll-linked route truck is available lower on the homepage", async ({
+test("the coastal convoy carries three different loaded trucks across the homepage", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const route = page.locator(".route-visual");
-  await route.scrollIntoViewIfNeeded();
-  await expect(route.locator(".route-truck")).toBeVisible();
-  await page.evaluate(() =>
-    window.scrollTo(
-      0,
-      document.querySelector(".route-visual")!.getBoundingClientRect().top +
-        scrollY +
-        180,
-    ),
+  const convoy = page.locator(".convoy-route");
+  await convoy.scrollIntoViewIfNeeded();
+  const trucks = convoy.locator(".convoy-truck");
+  await expect(trucks).toHaveCount(3);
+  const initial = await trucks.evaluateAll((elements) =>
+    elements.map((element) => element.getBoundingClientRect().left),
   );
   await expect
-    .poll(() =>
-      route
-        .locator(".route-truck")
-        .evaluate((element) =>
-          Number.parseFloat((element as HTMLElement).style.left),
+    .poll(
+      () =>
+        trucks.evaluateAll(
+          (elements, starts) =>
+            elements.every(
+              (element, index) =>
+                element.getBoundingClientRect().left > starts[index] + 35,
+            ),
+          initial,
         ),
+      { timeout: 8000 },
     )
-    .toBeGreaterThan(10);
+    .toBe(true);
+  await page.getByRole("button", { name: "Pause convoy animation" }).click();
+  await expect(
+    page.getByRole("button", { name: "Play convoy animation" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Play convoy animation" }).click();
+  await expect(
+    page.getByRole("button", { name: "Replay convoy animation" }),
+  ).toBeVisible({ timeout: 12000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".convoy-control")).toBeHidden();
+});
+
+test("mobile hero uses a portrait scene and all values have a dedicated page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect
+    .poll(() =>
+      page
+        .locator(".hero-driving-backdrop img")
+        .evaluate((image) => (image as HTMLImageElement).currentSrc),
+    )
+    .toContain("hero-road-mobile.webp");
+  const bounds = await page
+    .locator(".hero-driving-truck")
+    .evaluate((element) => ({
+      left: element.getBoundingClientRect().left,
+      right: element.getBoundingClientRect().right,
+      viewport: innerWidth,
+    }));
+  expect(bounds.left).toBeGreaterThanOrEqual(0);
+  expect(bounds.right).toBeLessThanOrEqual(bounds.viewport);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Our Values" })
+    .click();
+  await expect(page).toHaveURL("/our-values");
+  for (const title of [
+    "Punctuality.",
+    "Efficiency.",
+    "Commitment.",
+    "Communication.",
+  ]) {
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+  }
 });
