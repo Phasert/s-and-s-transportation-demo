@@ -21,6 +21,9 @@ test("all pages and service details resolve; local images load", async ({
     await expect(
       page.getByText("Website Concept by Summit Marketing Group."),
     ).toBeAttached();
+    await expect(page.locator("body")).not.toContainText(
+      /\bdemo(?:nstration)?\b|awaiting confirmation|to be confirmed/i,
+    );
     const imageURLs = await page
       .locator("main img")
       .evaluateAll(
@@ -87,12 +90,10 @@ test("quote validation, conditional fields, review and local confirmation", asyn
   page.on("request", (request) => {
     if (request.method() === "POST") posts.push(request.url());
   });
-  await page.getByRole("button", { name: "Complete demo request" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "It was not transmitted",
-  );
+  await page.getByRole("button", { name: "Finish review" }).click();
+  await expect(page.getByRole("status")).toContainText("have not been sent");
   expect(posts).toHaveLength(0);
-  await page.getByRole("button", { name: "Try another request" }).click();
+  await page.getByRole("button", { name: "Start another request" }).click();
   await expect(page.getByLabel("Customer name")).toHaveValue("");
 });
 
@@ -156,28 +157,39 @@ test("mobile menu, layout sizes, and reduced motion", async ({ page }) => {
     ).toBe(false);
   }
 });
-test("GSAP changes the route position on scroll without reduced motion", async ({
+test("photographic truck drives through the cinematic road and can be replayed", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.locator(".route-visual").scrollIntoViewIfNeeded();
-  await expect(page.locator(".route-truck")).toBeVisible();
-  await page.evaluate(() =>
-    window.scrollTo(
-      0,
-      document.querySelector(".route-visual")!.getBoundingClientRect().top +
-        scrollY +
-        200,
-    ),
+  const truck = page.locator(".cinematic-truck");
+  const rim = page.locator(".front-rim");
+  await page.locator(".cinematic-road").scrollIntoViewIfNeeded();
+  await expect(truck).toBeVisible();
+  const replay = page.getByRole("button", { name: "Replay truck animation" });
+  await replay.click();
+  const initialPosition = await truck.evaluate(
+    (element) => element.getBoundingClientRect().left,
+  );
+  const initialRotation = await rim.evaluate(
+    (element) => getComputedStyle(element).transform,
   );
   await expect
-    .poll(async () =>
-      Number.parseFloat(
-        await page
-          .locator(".route-truck")
-          .evaluate((e) => (e as HTMLElement).style.left || "0"),
-      ),
+    .poll(
+      () => truck.evaluate((element) => element.getBoundingClientRect().left),
+      { timeout: 7000 },
     )
-    .toBeGreaterThan(10);
+    .toBeGreaterThan(initialPosition + 50);
+  await expect
+    .poll(() => rim.evaluate((element) => getComputedStyle(element).transform))
+    .not.toBe(initialRotation);
+  await replay.click();
+  await expect
+    .poll(() =>
+      truck.evaluate((element) => element.getBoundingClientRect().left),
+    )
+    .toBeLessThan(initialPosition + 50);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(replay).toBeHidden();
+  await expect(truck).toBeVisible();
 });

@@ -52,8 +52,8 @@ export default async function Service({ params }: Props) {
               ))}
             </ul>
             <p>
-              Availability, cargo limits and specific arrangements can be
-              confirmed with the business.
+              Share your load dimensions, pickup details and preferred date to
+              plan your job.
             </p>
             <CTA href={"/quote?service=" + s.slug} />
             <a

@@ -35,14 +35,14 @@ export default function About() {
               two years.
             </p>
             <p>
-              The company’s social posts show general transport jobs, building
-              supplies and loaded light and medium-duty dropside trucks. Its
-              advertised Tobago deliveries extend the range of transport
-              enquiries.
+              From general goods and building supplies to deliveries to Tobago,
+              our work is built around the practical needs of each load. Our
+              light and medium-duty dropside trucks support a range of
+              transportation requirements.
             </p>
             <p>
-              Our website concept captures that practical, hands-on approach
-              with an easier way for customers to describe their requirements.
+              We believe a well-planned move starts with understanding the job,
+              the route and the details that matter.
             </p>
           </div>
         </div>

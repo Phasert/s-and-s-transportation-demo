@@ -204,7 +204,9 @@ export function QuoteForm() {
                 <h2 ref={heading} tabIndex={-1}>
                   Your details.
                 </h2>
-                <p>Use sample information to explore the demonstration.</p>
+                <p>
+                  Enter your contact details to start preparing your request.
+                </p>
                 {input("name", "text", "e.g. Alex Morgan")}
                 <div className="field-grid">
                   {input("email", "email", "alex@example.com")}
@@ -263,7 +265,7 @@ export function QuoteForm() {
                 <h2 tabIndex={-1} ref={heading}>
                   Review your request.
                 </h2>
-                <p>Check the details before completing the demonstration.</p>
+                <p>Check that the contact and transport details are correct.</p>
                 <dl className="review-list">
                   {(Object.keys(labels) as Key[])
                     .filter(
@@ -291,13 +293,15 @@ export function QuoteForm() {
               <div className="quote-confirmation" role="status">
                 <CheckCircle2 size={64} />
                 <h2 ref={heading} tabIndex={-1}>
-                  Demo request complete.
+                  Request reviewed.
                 </h2>
                 <p>
-                  Your sample quotation request was reviewed successfully. It
-                  was not transmitted to S&S Transportation Services, and no
-                  quote was generated.
+                  Your details have been reviewed and have not been sent. Call
+                  S&S to discuss your transport arrangements.
                 </p>
+                <a className="text-link" href="tel:+18683740138">
+                  Call (868) 374-0138 <ArrowRight size={19} />
+                </a>
                 <button
                   type="button"
                   className="button"
@@ -306,7 +310,7 @@ export function QuoteForm() {
                     setErrors({});
                   }}
                 >
-                  Try another request <ArrowRight size={19} />
+                  Start another request <ArrowRight size={19} />
                 </button>
               </div>
             )}
@@ -331,7 +335,7 @@ export function QuoteForm() {
                 ? "Continue"
                 : step === 1
                   ? "Review request"
-                  : "Complete demo request"}
+                  : "Finish review"}
               <ArrowRight size={20} />
             </button>
           </div>

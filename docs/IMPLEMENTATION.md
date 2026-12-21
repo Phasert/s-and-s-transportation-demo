@@ -12,12 +12,14 @@ Next.js App Router, TypeScript, Tailwind CSS, Bun, GSAP with ScrollTrigger, Moti
 
 ## Motion and interaction
 
-- Cinematic image-scale and staggered hero entrance, gentle scroll-linked parallax
-- ScrollTrigger image and content reveals
-- Scroll-controlled conceptual route with moving flatbed illustration and rotating wheels
+- Cinematic hero camera movement, masked headline reveals, staggered content, and scroll-linked parallax
+- ScrollTrigger image wipes with independent image-scale reveals
+- Photographic homepage driving sequence with a transparent flatbed truck, moving road backdrop, rotating wheel rims, ground shadow, and replay control. The truck and tropical road are generated visual assets, not footage of company vehicles.
+- Scroll-controlled route on the About and Services pages
 - Motion for React menu, gallery transitions and staged quote flow
 - Gallery photo filters, modal navigation, keyboard controls and original source links
-- Three-step quote request with validation, service-specific fields, review and demo confirmation. Form state stays in the page and is cleared after completion. No enquiry is sent.
+- Three-step quote request with validation, service-specific fields, and review. Form state stays in the page and is cleared after completion. The completion screen accurately explains that the request has not been sent and offers the advertised business telephone number.
+- Customer-facing demo banners and unverified contact placeholders have been removed at the user's request. The Summit Marketing Group concept credit remains in the footer.
 
 ## Verification
 
@@ -32,9 +34,9 @@ Performed 21 December 2026 against the production build.
 | Desktop/mobile visual inspection | Completed at 1440×960 and 390×844 |
 | Responsive overflow, navigation, modal | Verified at 360, 390, 768, 1024 and 1440 widths |
 | Quote form | Validation, conditional fields, back/review, confirmation, no POST request |
-| Animation | Route progress and reduced-motion behavior verified |
+| Animation | Photographic truck movement, wheel rotation, replay, and reduced-motion behavior verified |
 
-One tablet overflow issue was identified by the first browser run, corrected, and the complete suite passed on the final run.
+The complete suite passed after the cinematic animation and content revisions. The updated homepage and driving scene were visually inspected at desktop and mobile widths.
 
 ## Before public launch
 

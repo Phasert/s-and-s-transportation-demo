@@ -8,7 +8,7 @@ export default function GalleryPage() {
       <PageIntro
         tag="ON THE ROAD"
         title="Work in motion."
-        description="See selected photographs of S&S vehicles and loads, alongside illustrative photography for the website concept."
+        description="Explore S&S vehicles, cargo and the roads that connect every journey."
       />
       <section className="section">
         <div className="wrap">

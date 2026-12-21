@@ -9,7 +9,7 @@ export default function Quote() {
       <PageIntro
         tag="REQUEST A QUOTE"
         title="Tell us what’s moving."
-        description="Try a guided quotation request for your transport needs. This demonstration does not send or retain your details."
+        description="Tell us about your transport requirements, choose a preferred date and review your request."
       />
       <section className="section quote-section">
         <div className="wrap quote-layout">
@@ -27,13 +27,6 @@ export default function Quote() {
               <li>Desired service date</li>
               <li>Site access or handling needs</li>
             </ul>
-            <div className="demo-notice">
-              <strong>Demo experience</strong>
-              <p>
-                Use sample contact information. No enquiry is sent and no price
-                is calculated.
-              </p>
-            </div>
           </aside>
         </div>
       </section>

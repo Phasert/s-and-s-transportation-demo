@@ -1,4 +1,5 @@
 "use client";
+
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -12,21 +13,72 @@ export function SiteMotion() {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const hero = document.querySelector(".hero");
       if (hero) {
-        gsap.fromTo(
+        const entrance = gsap.timeline({ defaults: { ease: "power3.out" } });
+        entrance.fromTo(
           ".hero-image",
-          { scale: 1.09 },
-          { scale: 1, duration: 1.8, ease: "power2.out" },
+          { scale: 1.14, xPercent: 2 },
+          {
+            scale: 1,
+            xPercent: 0,
+            duration: 2.6,
+            ease: "power2.out",
+          },
+          0,
         );
-        gsap.from(".hero-enter", {
-          y: 34,
-          opacity: 0,
-          stagger: 0.13,
-          duration: 0.8,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
+        entrance.from(
+          ".hero-content > .hero-enter:first-child",
+          {
+            opacity: 0,
+            y: 18,
+            duration: 0.7,
+            clearProps: "transform,opacity",
+          },
+          0.2,
+        );
+        entrance.from(
+          ".hero-title-line > *",
+          {
+            yPercent: 112,
+            rotate: 2,
+            duration: 1.15,
+            stagger: 0.16,
+            clearProps: "transform",
+          },
+          0.3,
+        );
+        entrance.from(
+          ".hero-content > p, .hero-actions",
+          {
+            opacity: 0,
+            y: 28,
+            duration: 0.9,
+            stagger: 0.15,
+            clearProps: "transform,opacity",
+          },
+          0.85,
+        );
+        entrance.from(
+          ".hero-foot",
+          {
+            opacity: 0,
+            y: 14,
+            duration: 0.7,
+            clearProps: "transform,opacity",
+          },
+          1.05,
+        );
         gsap.to(".hero-image", {
-          yPercent: 9,
+          yPercent: 10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+        gsap.to(".hero-content", {
+          y: -38,
           ease: "none",
           scrollTrigger: {
             trigger: hero,
@@ -36,77 +88,66 @@ export function SiteMotion() {
           },
         });
       }
-      gsap.utils
-        .toArray<HTMLElement>("[data-reveal]")
-        .forEach((el) =>
-          gsap.fromTo(
-            el,
-            { opacity: 0, y: 24 },
+
+      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) =>
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 42 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+            clearProps: "transform,opacity",
+          },
+        ),
+      );
+
+      gsap.utils.toArray<HTMLElement>("[data-image-reveal]").forEach((el) => {
+        const reveal = gsap.timeline({
+          scrollTrigger: { trigger: el, start: "top 91%", once: true },
+        });
+        reveal.fromTo(
+          el,
+          { clipPath: "inset(0 100% 0 0)" },
+          {
+            clipPath: "inset(0 0% 0 0)",
+            duration: 1.15,
+            ease: "power3.inOut",
+            clearProps: "clipPath",
+          },
+        );
+        const image = el.querySelector("img");
+        if (image) {
+          reveal.fromTo(
+            image,
+            { scale: 1.13 },
             {
-              opacity: 1,
-              y: 0,
-              duration: 0.7,
+              scale: 1,
+              duration: 1.5,
               ease: "power2.out",
-              scrollTrigger: { trigger: el, start: "top 91%", once: true },
-              clearProps: "transform,opacity",
+              clearProps: "transform",
             },
-          ),
-        );
-      gsap.utils
-        .toArray<HTMLElement>("[data-image-reveal]")
-        .forEach((el) =>
-          gsap.fromTo(
-            el,
-            { clipPath: "inset(0 100% 0 0)" },
-            {
-              clipPath: "inset(0 0% 0 0)",
-              duration: 0.95,
-              ease: "power3.inOut",
-              scrollTrigger: { trigger: el, start: "top 91%", once: true },
-              clearProps: "clipPath",
-            },
-          ),
-        );
+            0,
+          );
+        }
+      });
+
       const route = document.querySelector(".route-visual");
       if (route) {
-        gsap.to(".vehicle-wheel", {
-          rotation: 720,
-          ease: "none",
+        const routeMotion = gsap.timeline({
           scrollTrigger: {
             trigger: route,
             start: "top 88%",
             end: "bottom 44%",
             scrub: 0.5,
           },
+          defaults: { ease: "none", duration: 1 },
         });
-        gsap.fromTo(
-          ".route-progress",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: route,
-              start: "top 88%",
-              end: "bottom 44%",
-              scrub: 0.5,
-            },
-          },
-        );
-        gsap.fromTo(
-          ".route-truck",
-          { left: "5%" },
-          {
-            left: "93%",
-            ease: "none",
-            scrollTrigger: {
-              trigger: route,
-              start: "top 88%",
-              end: "bottom 44%",
-              scrub: 0.5,
-            },
-          },
-        );
+        routeMotion.to(".vehicle-wheel", { rotation: 720 }, 0);
+        routeMotion.fromTo(".route-progress", { scaleX: 0 }, { scaleX: 1 }, 0);
+        routeMotion.fromTo(".route-truck", { left: "5%" }, { left: "93%" }, 0);
       }
     });
     return () => media.revert();

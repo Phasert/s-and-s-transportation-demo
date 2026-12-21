@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { Phone, Camera, MapPin, ArrowUpRight, Clock } from "lucide-react";
+import { Phone, Camera, MapPin, ArrowUpRight } from "lucide-react";
 import { CTA, PageIntro, Tag } from "@/components/common";
 import { instagram, phone } from "@/lib/business";
 export const metadata: Metadata = { title: "Contact" };
@@ -9,7 +9,7 @@ export default function Contact() {
       <PageIntro
         tag="CONTACT"
         title="Let’s talk transport."
-        description="Find the contact information advertised by S&S or explore the demo quotation experience."
+        description="Talk to S&S about your next delivery, transport requirements and preferred service date."
       />
       <section className="section">
         <div className="wrap contact-layout">
@@ -18,7 +18,7 @@ export default function Contact() {
             <a className="contact-item" href="tel:+18683740138">
               <Phone />
               <span>
-                <small>Advertised telephone</small>
+                <small>Telephone</small>
                 <strong>{phone}</strong>
               </span>
               <ArrowUpRight />
@@ -43,27 +43,15 @@ export default function Contact() {
                 <strong>Trinidad & Tobago</strong>
               </span>
             </div>
-            <div className="contact-item">
-              <Clock />
-              <span>
-                <small>Operating hours</small>
-                <strong>To be confirmed</strong>
-              </span>
-            </div>
           </div>
           <aside className="contact-aside" data-reveal>
             <Tag>REQUEST A QUOTE</Tag>
             <h2>What are you moving?</h2>
             <p>
-              Try a guided request with pickup, destination, cargo and preferred
+              Tell us about your pickup, destination, cargo and preferred
               timing.
             </p>
             <CTA />
-            <p className="muted">
-              This is a website demonstration by Summit Marketing Group. The
-              form does not transmit enquiries. WhatsApp, email, and Facebook
-              details are awaiting confirmation.
-            </p>
           </aside>
         </div>
       </section>

@@ -39,7 +39,7 @@ export const services = [
     title: "Tobago deliveries",
     eyebrow: "INTER-ISLAND TRANSPORT",
     description:
-      "S&S has advertised deliveries to Tobago. Tell us about the shipment, collection point, destination and timing so the route and availability can be discussed.",
+      "Transport your goods to Tobago. Share your shipment, collection point, destination and preferred timing to discuss the arrangements for your delivery.",
     image: "/images/road.webp",
     alt: "Winding tropical road viewed from above, illustrative photograph",
     source: "https://www.instagram.com/reel/DdDGTVtRqSD/",

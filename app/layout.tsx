@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | S&S Transportation",
   },
   description:
-    "Explore the independent S&S Transportation Services website concept for general goods transport, building materials and Tobago deliveries.",
+    "Sterlyn & Sons Transport Ltd. — general goods transport, building materials and Tobago deliveries in Trinidad and Tobago.",
   robots: { index: false, follow: false },
   icons: { icon: "/icon.svg" },
 };

@@ -150,13 +150,8 @@ export function Footer() {
         <div className="footer-bottom">
           <div>
             <strong>Website Concept by Summit Marketing Group.</strong>
-            <p>
-              Independent demonstration. This is not the official S&S
-              Transportation Services website. Demo requests are not
-              transmitted.
-            </p>
           </div>
-          <span>© {new Date().getFullYear()} · Concept presentation</span>
+          <span>© {new Date().getFullYear()} S&S Transportation Services</span>
         </div>
       </div>
     </footer>

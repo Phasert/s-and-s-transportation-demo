@@ -5,11 +5,11 @@ import {
   CTA,
   ContactStrip,
   QuoteBanner,
-  RouteVisual,
   ServiceList,
   Tag,
   Values,
 } from "@/components/common";
+import { CinematicRoad } from "@/components/cinematic-road";
 import { gallery } from "@/lib/business";
 
 export default function Home() {
@@ -30,10 +30,13 @@ export default function Home() {
           <div className="hero-enter">
             <Tag>TRINIDAD & TOBAGO TRANSPORTATION</Tag>
           </div>
-          <h1 className="hero-enter">
-            YOUR CARGO.
-            <br />
-            <em>OUR COMMITMENT.</em>
+          <h1>
+            <span className="hero-title-line">
+              <span>YOUR CARGO.</span>
+            </span>
+            <span className="hero-title-line">
+              <em>OUR COMMITMENT.</em>
+            </span>
           </h1>
           <p className="hero-enter">
             Sterlyn & Sons Transport Ltd. — general goods, building materials
@@ -46,9 +49,6 @@ export default function Home() {
               Explore Our Services
             </CTA>
           </div>
-          <span className="hero-caption">
-            Illustrative transport photography
-          </span>
         </div>
         <div className="hero-foot">
           <div className="wrap hero-foot-inner">
@@ -97,6 +97,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <CinematicRoad />
       <section className="section service-section">
         <div className="wrap">
           <div className="section-heading" data-reveal>
@@ -106,13 +107,12 @@ export default function Home() {
             </div>
             <p>
               From everyday goods to materials for your next project, explore
-              the transport services advertised by S&S.
+              the transport services offered by S&S.
             </p>
           </div>
           <ServiceList />
         </div>
       </section>
-      <RouteVisual />
       <section className="section">
         <div className="wrap">
           <div className="section-heading" data-reveal>

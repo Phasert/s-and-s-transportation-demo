@@ -100,10 +100,7 @@ export function RouteVisual() {
             <br />
             To there.
           </h2>
-          <p>
-            General transportation in Trinidad, with advertised deliveries to
-            Tobago.
-          </p>
+          <p>General transportation in Trinidad, with deliveries to Tobago.</p>
           <Link className="text-link light" href="/services/tobago-deliveries">
             Explore Tobago deliveries <ArrowRight size={19} />
           </Link>
@@ -185,9 +182,6 @@ export function QuoteBanner() {
         </div>
         <div data-reveal>
           <CTA />
-          <span className="banner-note">
-            Try the interactive quote request demo.
-          </span>
         </div>
       </div>
     </section>
