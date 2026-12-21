@@ -15,3 +15,4 @@ Open http://localhost:3000. To verify the production build, run `bun run typeche
 
 The service catalogue, contact information and source links live in `lib/business.ts`. See [business research](docs/BUSINESS_RESEARCH.md) for evidence and outstanding decisions. Photography is either sourced from the company’s Instagram for private concept review or clearly identified as illustrative. Obtain client approval and usage rights before any public use.
 
+See [implementation and verification](docs/IMPLEMENTATION.md) for the implemented pages, motion features, test results and launch requirements.
