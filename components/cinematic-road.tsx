@@ -7,6 +7,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Tag } from "./common";
+import { PhotographicTruck } from "./photographic-truck";
 
 export function CinematicRoad() {
   const scene = useRef<HTMLElement>(null);
@@ -36,13 +37,20 @@ export function CinematicRoad() {
         truck,
         {
           x: () => -(track.clientWidth * 0.44 + truck.clientWidth * 0.5),
+          xPercent: -50,
         },
         {
           x: () => track.clientWidth * (track.clientWidth < 680 ? 0.1 : 0.22),
+          xPercent: -50,
         },
         0,
       );
-      timeline.fromTo(rims, { rotation: 0 }, { rotation: wheelTravel }, 0);
+      timeline.fromTo(
+        rims,
+        { rotation: 0, xPercent: -50, yPercent: -50 },
+        { rotation: wheelTravel, xPercent: -50, yPercent: -50 },
+        0,
+      );
       timeline.fromTo(
         backdrop,
         { xPercent: 1.5 },
@@ -96,32 +104,26 @@ export function CinematicRoad() {
         <div className="cinematic-backdrop">
           <Image src="/images/road-cinematic.webp" alt="" fill sizes="100vw" />
         </div>
-        <div className="cinematic-truck">
-          <div className="truck-shadow" />
-          <Image
-            className="truck-body"
-            src="/images/moving-flatbed.webp"
-            alt=""
-            width={2172}
-            height={724}
-            sizes="(max-width: 680px) 78vw, 48vw"
-          />
-          <span className="truck-rim rear-rim" />
-          <span className="truck-rim front-rim" />
-        </div>
+        <PhotographicTruck
+          className="cinematic-truck"
+          sizes="(max-width: 680px) 78vw, 48vw"
+        />
       </div>
       <div className="cinematic-shade" aria-hidden="true" />
       <div className="wrap cinematic-copy">
         <div data-reveal>
-          <Tag>WHERE WE GO</Tag>
+          <Tag>TRANSPORT IN MOTION</Tag>
           <h2 id="cinematic-title">
-            From here.
+            Every mile.
             <br />
-            <em>To there.</em>
+            <em>Every move.</em>
           </h2>
-          <p>General transportation in Trinidad and deliveries to Tobago.</p>
-          <Link className="text-link light" href="/services/tobago-deliveries">
-            Explore Tobago deliveries <ArrowRight size={19} />
+          <p>
+            From everyday goods to building supplies and materials for your next
+            project.
+          </p>
+          <Link className="text-link light" href="/services">
+            Explore our services <ArrowRight size={19} />
           </Link>
         </div>
       </div>

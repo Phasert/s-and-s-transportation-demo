@@ -1,69 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, MapPin, Truck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
-  CTA,
   ContactStrip,
   QuoteBanner,
+  RouteVisual,
   ServiceList,
   Tag,
   Values,
 } from "@/components/common";
 import { CinematicRoad } from "@/components/cinematic-road";
+import { Hero } from "@/components/hero";
 import { gallery } from "@/lib/business";
 
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="hero-image">
-          <Image
-            src="/images/hero.webp"
-            fill
-            priority
-            sizes="100vw"
-            alt="Illustrative white cab-over flatbed truck travelling on a tropical road at dawn"
-          />
-        </div>
-        <div className="hero-overlay" />
-        <div className="wrap hero-content">
-          <div className="hero-enter">
-            <Tag>TRINIDAD & TOBAGO TRANSPORTATION</Tag>
-          </div>
-          <h1>
-            <span className="hero-title-line">
-              <span>YOUR CARGO.</span>
-            </span>
-            <span className="hero-title-line">
-              <em>OUR COMMITMENT.</em>
-            </span>
-          </h1>
-          <p className="hero-enter">
-            Sterlyn & Sons Transport Ltd. — general goods, building materials
-            and Tobago deliveries, with a straightforward way to plan your next
-            move.
-          </p>
-          <div className="hero-actions hero-enter">
-            <CTA />
-            <CTA href="/services" secondary>
-              Explore Our Services
-            </CTA>
-          </div>
-        </div>
-        <div className="hero-foot">
-          <div className="wrap hero-foot-inner">
-            <span>
-              <MapPin size={19} /> Trinidad & Tobago
-            </span>
-            <span>
-              <Truck size={21} /> General transportation
-            </span>
-            <a href="#about" aria-label="Scroll to about">
-              <ArrowDown size={22} />
-            </a>
-          </div>
-        </div>
-      </section>
+      <Hero />
       <section className="section about-section" id="about">
         <div className="wrap about-layout">
           <div data-reveal>
@@ -113,6 +66,7 @@ export default function Home() {
           <ServiceList />
         </div>
       </section>
+      <RouteVisual />
       <section className="section">
         <div className="wrap">
           <div className="section-heading" data-reveal>

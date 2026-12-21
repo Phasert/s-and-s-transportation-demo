@@ -163,7 +163,7 @@ test("photographic truck drives through the cinematic road and can be replayed",
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const truck = page.locator(".cinematic-truck");
-  const rim = page.locator(".front-rim");
+  const rim = page.locator(".cinematic-truck .front-rim");
   await page.locator(".cinematic-road").scrollIntoViewIfNeeded();
   await expect(truck).toBeVisible();
   const replay = page.getByRole("button", { name: "Replay truck animation" });
@@ -192,4 +192,86 @@ test("photographic truck drives through the cinematic road and can be replayed",
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(replay).toBeHidden();
   await expect(truck).toBeVisible();
+});
+
+test("the hero driving shot starts on page load and supports pause and replay", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const heroTruck = page.locator(".hero-driving-truck");
+  const wheel = heroTruck.locator(".front-rim");
+  const initialPosition = await heroTruck.evaluate(
+    (element) => element.getBoundingClientRect().left,
+  );
+  const initialRotation = await wheel.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  await expect
+    .poll(
+      () =>
+        heroTruck.evaluate((element) => element.getBoundingClientRect().left),
+      { timeout: 5000 },
+    )
+    .toBeGreaterThan(initialPosition + 30);
+  await expect
+    .poll(() =>
+      wheel.evaluate((element) => getComputedStyle(element).transform),
+    )
+    .not.toBe(initialRotation);
+  await page.getByRole("button", { name: "Pause hero animation" }).click();
+  await expect(
+    page.getByRole("button", { name: "Play hero animation" }),
+  ).toBeVisible();
+  const pausedTransform = await heroTruck.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  await page.waitForTimeout(200);
+  expect(
+    await heroTruck.evaluate((element) => getComputedStyle(element).transform),
+  ).toBe(pausedTransform);
+  await page.getByRole("button", { name: "Play hero animation" }).click();
+  const replay = page.getByRole("button", { name: "Replay hero animation" });
+  await expect(replay).toBeVisible({ timeout: 9000 });
+  const truckBounds = await heroTruck.evaluate((element) => ({
+    left: element.getBoundingClientRect().left,
+    right: element.getBoundingClientRect().right,
+    viewport: innerWidth,
+  }));
+  expect(truckBounds.left).toBeGreaterThanOrEqual(0);
+  expect(truckBounds.right).toBeLessThanOrEqual(truckBounds.viewport);
+  await replay.click();
+  await expect(
+    page.getByRole("button", { name: "Pause hero animation" }),
+  ).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".hero-playback")).toBeHidden();
+  await expect(heroTruck).toBeVisible();
+});
+
+test("the original scroll-linked route truck is available lower on the homepage", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const route = page.locator(".route-visual");
+  await route.scrollIntoViewIfNeeded();
+  await expect(route.locator(".route-truck")).toBeVisible();
+  await page.evaluate(() =>
+    window.scrollTo(
+      0,
+      document.querySelector(".route-visual")!.getBoundingClientRect().top +
+        scrollY +
+        180,
+    ),
+  );
+  await expect
+    .poll(() =>
+      route
+        .locator(".route-truck")
+        .evaluate((element) =>
+          Number.parseFloat((element as HTMLElement).style.left),
+        ),
+    )
+    .toBeGreaterThan(10);
 });

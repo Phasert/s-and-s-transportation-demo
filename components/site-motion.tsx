@@ -14,17 +14,6 @@ export function SiteMotion() {
       const hero = document.querySelector(".hero");
       if (hero) {
         const entrance = gsap.timeline({ defaults: { ease: "power3.out" } });
-        entrance.fromTo(
-          ".hero-image",
-          { scale: 1.14, xPercent: 2 },
-          {
-            scale: 1,
-            xPercent: 0,
-            duration: 2.6,
-            ease: "power2.out",
-          },
-          0,
-        );
         entrance.from(
           ".hero-content > .hero-enter:first-child",
           {
