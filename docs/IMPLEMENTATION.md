@@ -12,9 +12,9 @@ Next.js App Router, TypeScript, Tailwind CSS, Bun, GSAP with ScrollTrigger, Moti
 
 ## Motion and interaction
 
-- Autoplay hero driving shot with independently moving scenery, rotating truck wheels, suspension motion, masked headline reveals, and pause/play/replay controls. The mobile hero uses a dedicated portrait composition.
+- Static cinematic hero photograph with masked headline and staggered content reveals. A dedicated portrait photograph uses contain sizing on phones to preserve the complete vehicle.
 - ScrollTrigger image wipes with independent image-scale reveals
-- Lower photographic driving sequence with a flatbed truck and replay control, followed by a coastal convoy featuring covered cargo, strapped building materials, and packaged business supplies. The convoy has synchronized wheel rotation, route progress, and playback controls. Truck and landscape illustrations were generated for the presentation and reflect the documented vehicle/cargo types.
+- One coastal convoy featuring covered cargo, strapped building materials, and packaged business supplies. The convoy uses independent circular wheel anchors, synchronized wheel rotation, route progress, and playback controls. Truck and landscape illustrations were generated for the presentation and reflect the documented vehicle/cargo types.
 - Scroll-controlled route on the About and Services pages, and a dedicated Our Values page featuring punctuality, efficiency, commitment, and communication.
 - Motion for React menu, gallery transitions and staged quote flow
 - Gallery photo filters, modal navigation, keyboard controls and original source links
@@ -30,13 +30,13 @@ Performed 21 December 2026 against the production build.
 | `bun run typecheck` | Passed |
 | `bun run lint` | Passed |
 | `bun run build` | Passed, all ten public pages generated |
-| `bun run test` | 8 passed (Chromium) |
+| `bun run test` | 7 passed (Chromium) |
 | Desktop/mobile visual inspection | Completed at 1440×960 and 390×844 |
 | Responsive overflow, navigation, modal | Verified at 360, 390, 768, 1024 and 1440 widths |
 | Quote form | Validation, conditional fields, back/review, confirmation, no POST request |
-| Animation | Autoplay, pause/resume/replay, photographic truck movement, rotating wheels, loaded convoy, portrait mobile image, and reduced-motion behavior verified |
+| Animation | Convoy movement, pause/resume/replay, wheel alignment and clipping, portrait mobile image, and reduced-motion behavior verified |
 
-The complete suite was rerun after the cinematic convoy, mobile composition, typography, and values-page revisions. The homepage, convoy scene, and values page were visually inspected at desktop and mobile widths.
+The complete suite was rerun after the homepage was simplified. The original secondary driving sequence, duplicate contact strip, and repeated service/gallery images were removed. The static hero and convoy were visually inspected at desktop and mobile widths.
 
 ## Before public launch
 

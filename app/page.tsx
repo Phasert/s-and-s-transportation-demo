@@ -1,14 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import {
-  ContactStrip,
-  QuoteBanner,
-  ServiceList,
-  Tag,
-  Values,
-} from "@/components/common";
-import { CinematicRoad } from "@/components/cinematic-road";
+import { QuoteBanner, ServiceList, Tag, Values } from "@/components/common";
 import { Hero } from "@/components/hero";
 import { ConvoyRoute } from "@/components/convoy-route";
 import { gallery } from "@/lib/business";
@@ -50,7 +43,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <CinematicRoad />
       <section className="section service-section">
         <div className="wrap">
           <div className="section-heading" data-reveal>
@@ -96,33 +88,38 @@ export default function Home() {
             </Link>
           </div>
           <div className="gallery-preview-grid">
-            {gallery.slice(0, 3).map((g) => (
-              <Link
-                href="/gallery"
-                key={g.src}
-                className="preview-photo"
-                data-image-reveal
-              >
-                <Image
-                  fill
-                  src={g.src}
-                  alt={g.title}
-                  sizes="(max-width:760px) 100vw, 33vw"
-                />
-                <span>
-                  {g.title}
-                  <ArrowRight size={20} />
-                </span>
-              </Link>
-            ))}
+            {gallery
+              .filter(
+                (g) =>
+                  g.src === "/images/actual-small.jpg" ||
+                  g.src === "/images/detail.webp",
+              )
+              .map((g) => (
+                <Link
+                  href="/gallery"
+                  key={g.src}
+                  className="preview-photo"
+                  data-image-reveal
+                >
+                  <Image
+                    fill
+                    src={g.src}
+                    alt={g.title}
+                    sizes="(max-width:760px) 50vw, 55vw"
+                  />
+                  <span>
+                    {g.title}
+                    <ArrowRight size={20} />
+                  </span>
+                </Link>
+              ))}
           </div>
           <p className="image-credit">
-            Selected photographs from the S&S Instagram account.
+            Company and illustrative transport photography.
           </p>
         </div>
       </section>
       <QuoteBanner />
-      <ContactStrip />
     </>
   );
 }

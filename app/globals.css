@@ -357,42 +357,21 @@ p {
   flex-wrap: wrap;
   margin-top: 34px;
 }
-.hero-foot {
+.hero-scroll {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  border-top: 1px solid #ffffff45;
-  background: #141a1a80;
-  backdrop-filter: blur(10px);
-}
-.hero-foot-inner {
-  display: flex;
-  align-items: center;
-  gap: 45px;
-  height: 72px;
-}
-.hero-foot-inner > span {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #f0f0ee;
-  font-size: 0.82rem;
-  font-weight: 500;
-}
-.hero-foot-inner svg {
+  bottom: 24px;
+  right: max(24px, calc((100% - 1460px) / 2));
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
   color: var(--accent);
+  border: 1px solid #ffffff60;
+  background: #10131375;
+  backdrop-filter: blur(8px);
 }
-.hero-foot-inner > a {
-  margin-left: auto;
-  border-left: 1px solid #ffffff45;
-  padding-left: 25px;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-}
-.hero-foot-inner > a:hover svg {
-  transform: translateY(5px);
+.hero-scroll:hover svg {
+  transform: translateY(4px);
   transition: transform 0.2s;
 }
 .about-section {
@@ -694,7 +673,7 @@ p {
 }
 .gallery-preview-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: 1.25fr 1fr;
   gap: 16px;
 }
 .preview-photo {
@@ -759,28 +738,6 @@ p {
 }
 .quote-banner .button:hover {
   background: #333;
-}
-.contact-strip {
-  padding: 77px 0;
-}
-.contact-strip .wrap {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 50px;
-  align-items: end;
-}
-.contact-strip .eyebrow {
-  grid-column: 1/-1;
-}
-.contact-strip .phone-display {
-  display: block;
-  font-family: var(--display);
-  font-size: clamp(2.65rem, 4.5vw, 5.2rem);
-  font-weight: 700;
-  line-height: 1;
-}
-.contact-strip .phone-display:hover {
-  color: #a0600a;
 }
 .footer {
   background: var(--coal);
@@ -1485,20 +1442,6 @@ p {
   .hero-actions .button {
     min-height: 51px;
   }
-  .hero-foot-inner {
-    gap: 15px;
-    height: 61px;
-  }
-  .hero-foot-inner > span {
-    font-size: 0.68rem;
-    gap: 5px;
-  }
-  .hero-foot-inner > span:nth-child(2) {
-    display: none;
-  }
-  .hero-foot-inner > a {
-    padding-left: 16px;
-  }
   .eyebrow {
     font-size: 0.68rem;
     margin-bottom: 15px;
@@ -1581,10 +1524,6 @@ p {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  .gallery-preview-grid .preview-photo:first-child {
-    grid-column: 1/-1;
-    height: 280px;
-  }
   .preview-photo {
     height: 185px;
   }
@@ -1599,19 +1538,6 @@ p {
   }
   .quote-banner-inner > div:last-child {
     margin-top: 26px;
-  }
-  .contact-strip {
-    padding: 50px 0;
-  }
-  .contact-strip .wrap {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .contact-strip .eyebrow {
-    margin-bottom: 0;
-  }
-  .contact-strip h2 {
-    font-size: 3.5rem;
   }
   .footer {
     padding: 48px 0 25px;
@@ -1847,48 +1773,14 @@ p {
   }
 }
 
-/* Cinematic driving sequence: photographic layers share the same road plane. */
-.cinematic-road {
-  position: relative;
-  min-height: clamp(510px, 39vw, 680px);
-  overflow: hidden;
-  isolation: isolate;
-  color: white;
-  background: var(--coal);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.cinematic-track {
-  position: absolute;
-  inset: -2% 0 0;
-  overflow: hidden;
-  z-index: 0;
-  will-change: transform;
-}
-.cinematic-backdrop {
-  position: absolute;
-  inset: 0 -4%;
-  will-change: transform;
-}
-.cinematic-backdrop img {
-  object-position: 50% 100%;
-}
-.cinematic-truck {
-  position: absolute;
-  width: clamp(360px, 48vw, 830px);
-  left: 50%;
-  bottom: 13%;
-  transform: translateX(-50%);
-  will-change: transform;
-}
+/* Photographic vehicle layers share a road plane. The fixed wheel anchors
+   establish position; their child rims rotate independently. */
 .truck-body {
   position: relative;
   width: 100%;
   height: auto;
   display: block;
   z-index: 1;
-  filter: brightness(0.88) saturate(0.9);
 }
 .truck-shadow {
   position: absolute;
@@ -1900,72 +1792,6 @@ p {
   background: #080b09b8;
   border-radius: 50%;
   filter: blur(8px);
-}
-.truck-rim {
-  position: absolute;
-  z-index: 2;
-  width: 7.09%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background-position: center;
-  background-size: 100% 100%;
-  transform: translate(-50%, -50%);
-  filter: brightness(0.88) saturate(0.9);
-  will-change: transform;
-}
-.rear-rim {
-  top: 83.01%;
-  left: 25.51%;
-  background-image: url("/images/truck-rim-rear.webp");
-}
-.front-rim {
-  top: 82.46%;
-  left: 82.04%;
-  background-image: url("/images/truck-rim-front.webp");
-}
-.cinematic-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(135deg, #0a0e0de8 0%, #0a0e0da0 24%, transparent 56%),
-    linear-gradient(0deg, #0b0e0cb3 0%, transparent 18%);
-}
-.cinematic-copy {
-  position: relative;
-  z-index: 2;
-  padding-top: clamp(39px, 5vw, 75px);
-  pointer-events: none;
-}
-.cinematic-copy > div {
-  max-width: 570px;
-}
-.cinematic-copy h2 {
-  font-size: clamp(3.9rem, 6.5vw, 7.3rem);
-  text-shadow: 0 4px 24px #080b0a45;
-}
-.cinematic-copy p {
-  color: #f0f1ee;
-  text-shadow: 0 2px 12px #0a0d0a;
-  max-width: 390px;
-  margin-top: 16px;
-}
-.cinematic-copy a {
-  pointer-events: auto;
-  margin-top: 17px;
-}
-.cinematic-controls {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 0 20px;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 700;
 }
 .replay-motion {
   min-height: 42px;
@@ -1990,197 +1816,20 @@ p {
   display: flex;
   margin: 0 auto 22px;
 }
-@media (max-width: 680px) {
-  .cinematic-road {
-    min-height: 515px;
-  }
-  .cinematic-truck {
-    width: 78%;
-    bottom: 13%;
-  }
-  .cinematic-backdrop img {
-    object-position: 43% 100%;
-  }
-  .cinematic-shade {
-    background:
-      linear-gradient(180deg, #0b100ee8 0%, #0b100e9e 39%, transparent 70%),
-      linear-gradient(0deg, #0b0e0cb3, transparent 17%);
-  }
-  .cinematic-copy h2 {
-    font-size: clamp(3.6rem, 12vw, 5.3rem);
-  }
-  .cinematic-copy p {
-    font-size: 0.94rem;
-  }
-  .cinematic-controls {
-    padding-bottom: 15px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .replay-motion {
-    display: none;
-  }
-}
 
-/* Hero tracking shot. The foreground road, landscape, and vehicle are
-   separate layers, coordinated with the same playback timeline. */
-.hero-driving-shot {
-  overflow: hidden;
-}
-.hero-driving-backdrop {
-  position: absolute;
-  inset: -2% -8% 0;
-  transform-origin: center bottom;
-  will-change: transform;
-}
-.hero-driving-backdrop img {
-  object-position: center bottom;
-}
-.hero-driving-foreground {
-  position: absolute;
-  inset: auto -12% 0;
-  height: 25%;
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 62%);
-}
-.hero-driving-foreground img {
-  object-position: center bottom;
-  will-change: transform;
-  filter: blur(0.6px);
-}
-.hero-driving-truck {
-  position: absolute;
-  width: clamp(460px, 60vw, 1040px);
-  left: 50%;
-  bottom: 12%;
-  transform: translateX(-50%) translateX(17vw);
-  will-change: transform;
-}
-.hero-driving-truck .truck-body,
-.hero-driving-truck .truck-rim {
-  filter: brightness(0.88) saturate(0.86) sepia(0.05);
-}
-.hero-driving-truck .truck-shadow {
-  filter: blur(10px);
-}
-.hero-driving .hero-overlay {
-  background:
-    linear-gradient(
-      90deg,
-      #0a1012e0 0%,
-      #0a101291 35%,
-      #0a101225 65%,
-      transparent 100%
-    ),
-    linear-gradient(0deg, #0b100eb0 0%, transparent 31%);
-}
-.hero-driving .hero-content {
-  padding-top: 45px;
-  padding-bottom: 180px;
-}
-.hero-playback {
-  margin-left: auto;
-  background: transparent;
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  border: 1px solid #ffffff38;
-  padding: 8px 13px;
-  min-height: 42px;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-}
-.hero-playback:hover {
-  border-color: var(--accent);
-  background: #ffffff12;
-}
-.hero-driving .hero-foot-inner > a {
-  margin-left: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero-driving-truck {
-    transform: translateX(-50%) translateX(-52vw);
-  }
-}
-@media (max-width: 900px) {
-  .hero-driving .hero-content {
-    padding-top: 54px;
-    padding-bottom: 190px;
-  }
-  .hero-driving-truck {
-    width: 67vw;
-  }
-}
-@media (max-width: 680px) {
-  .hero-driving {
-    align-items: flex-start;
-    min-height: max(665px, calc(100svh - 68px));
-  }
-  .hero-driving .hero-content {
-    padding-top: clamp(42px, 8vh, 84px);
-    padding-bottom: 215px;
-  }
-  .hero-driving-backdrop img {
-    object-position: 66% bottom;
-  }
-  .hero-driving-truck {
-    width: 91vw;
-    bottom: 13.5%;
-  }
-  .hero-driving .hero-overlay {
-    background: linear-gradient(
-      180deg,
-      #0d1316dd 0%,
-      #0d1316aa 40%,
-      #0d13162e 74%,
-      #0a0f10b0 100%
-    );
-  }
-  .hero-driving .hero-foot-inner {
-    gap: 10px;
-  }
-  .hero-playback {
-    min-height: 40px;
-    margin-left: auto;
-    padding-inline: 10px;
-    font-size: 0.75rem;
-  }
-  .hero-driving .hero-foot-inner > a {
-    padding-left: 10px;
-  }
-}
-@media (max-width: 680px) and (prefers-reduced-motion: reduce) {
-  .hero-driving-truck {
-    transform: translateX(-50%) translateX(2vw);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-playback {
-    display: none;
-  }
-  .hero-driving .hero-foot-inner > a {
-    margin-left: auto;
-  }
-}
-
-/* A distinctive display pairing with a geometric navigation face. */
+/* Static hero, with portrait art direction on narrow screens. */
 .site-header .header-cta,
-.mobile-nav,
-.hero-playback {
+.mobile-nav {
   font-family: var(--navigation);
 }
-.hero-driving h1 {
+.hero-photo h1 {
   font-family: var(--headline);
   font-size: clamp(4.15rem, 7.55vw, 8.8rem);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.027em;
 }
-.hero-driving .hero-title-line em {
+.hero-photo .hero-title-line em {
   font-family: var(--display);
   font-style: italic;
   font-weight: 800;
@@ -2189,12 +1838,16 @@ p {
   letter-spacing: -0.035em;
   padding-right: 0.075em;
 }
-.hero-driving .hero-title-line {
+.hero-photo .hero-title-line {
   padding-block: 0.055em;
   margin-block: -0.055em;
 }
-.hero-driving-backdrop picture {
+.hero-photo .hero-image picture {
   display: contents;
+}
+.hero-photo .hero-content {
+  padding-top: 45px;
+  padding-bottom: 155px;
 }
 @media (max-width: 1100px) {
   .site-header .nav-inner {
@@ -2202,7 +1855,7 @@ p {
   }
 }
 @media (max-width: 900px) {
-  .hero-driving h1 {
+  .hero-photo h1 {
     font-size: clamp(3.7rem, 9.2vw, 6.8rem);
   }
 }
@@ -2210,22 +1863,39 @@ p {
   .site-header .nav-inner {
     height: 68px;
   }
-  .hero-driving h1 {
+  .hero-photo {
+    align-items: flex-start;
+    min-height: max(665px, calc(100svh - 68px));
+  }
+  .hero-photo .hero-content {
+    padding-top: clamp(42px, 8vh, 84px);
+    padding-bottom: 215px;
+  }
+  .hero-photo h1 {
     font-size: clamp(2.65rem, 12.3vw, 5rem);
     line-height: 1.06;
   }
-  .hero-driving-backdrop {
-    inset: 0 -5%;
+  .hero-photo .hero-image {
+    background: #202b3b;
   }
-  .hero-driving-backdrop img {
-    object-position: 50% 100%;
+  .hero-photo .hero-image img {
+    object-fit: contain;
+    object-position: center bottom;
   }
-  .hero-driving-foreground {
-    display: none;
+  .hero-photo .hero-overlay {
+    background: linear-gradient(
+      180deg,
+      #0c1219c9 0%,
+      #0c12198a 38%,
+      #0d131615 73%,
+      #0a0f1040 100%
+    );
   }
-  .hero-driving-truck {
-    width: 91%;
-    bottom: 15%;
+  .hero-scroll {
+    right: 18px;
+    bottom: 20px;
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -2282,15 +1952,22 @@ p {
 .convoy-route[data-ready="false"] .convoy-rim {
   opacity: 0;
 }
-.convoy-rim {
+.convoy-rim-anchor {
   position: absolute;
   aspect-ratio: 1;
   border-radius: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  z-index: 2;
+}
+.convoy-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   background-size: 100% 100%;
   background-position: center;
-  transform: translate(-50%, -50%);
   filter: brightness(0.95) saturate(0.96);
-  z-index: 2;
+  transform-origin: center;
   will-change: transform;
 }
 .convoy-shade {

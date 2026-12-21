@@ -9,7 +9,7 @@ import {
   Zap,
   ShieldCheck,
 } from "lucide-react";
-import { services, phone, values } from "@/lib/business";
+import { services, values } from "@/lib/business";
 
 export function Tag({ children }: { children: React.ReactNode }) {
   return (
@@ -170,28 +170,6 @@ export function QuoteBanner() {
         </div>
         <div data-reveal>
           <CTA />
-        </div>
-      </div>
-    </section>
-  );
-}
-export function ContactStrip() {
-  return (
-    <section className="contact-strip">
-      <div className="wrap">
-        <Tag>GET IN TOUCH</Tag>
-        <h2>
-          Every move starts
-          <br />
-          with a conversation.
-        </h2>
-        <div>
-          <a href="tel:+18683740138" className="phone-display">
-            {phone}
-          </a>
-          <Link className="text-link" href="/contact">
-            Contact details <ArrowRight size={20} />
-          </Link>
         </div>
       </div>
     </section>

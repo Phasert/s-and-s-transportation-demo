@@ -47,7 +47,7 @@ export function SiteMotion() {
           0.85,
         );
         entrance.from(
-          ".hero-foot",
+          ".hero-scroll",
           {
             opacity: 0,
             y: 14,
@@ -56,26 +56,6 @@ export function SiteMotion() {
           },
           1.05,
         );
-        gsap.to(".hero-image", {
-          yPercent: 10,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-        gsap.to(".hero-content", {
-          y: -38,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
       }
 
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) =>

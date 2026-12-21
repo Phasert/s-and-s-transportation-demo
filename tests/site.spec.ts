@@ -159,98 +159,29 @@ test("mobile menu, layout sizes, and reduced motion", async ({ page }) => {
     ).toBe(false);
   }
 });
-test("photographic truck drives through the cinematic road and can be replayed", async ({
+test("homepage has one driving sequence and distinct service and gallery photographs", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const truck = page.locator(".cinematic-truck");
-  const rim = page.locator(".cinematic-truck .front-rim");
-  await page.locator(".cinematic-road").scrollIntoViewIfNeeded();
-  await expect(truck).toBeVisible();
-  const replay = page.getByRole("button", { name: "Replay truck animation" });
-  await replay.click();
-  const initialPosition = await truck.evaluate(
-    (element) => element.getBoundingClientRect().left,
-  );
-  const initialRotation = await rim.evaluate(
-    (element) => getComputedStyle(element).transform,
-  );
-  await expect
-    .poll(
-      () => truck.evaluate((element) => element.getBoundingClientRect().left),
-      { timeout: 7000 },
-    )
-    .toBeGreaterThan(initialPosition + 50);
-  await expect
-    .poll(() => rim.evaluate((element) => getComputedStyle(element).transform))
-    .not.toBe(initialRotation);
-  await replay.click();
-  await expect
-    .poll(() =>
-      truck.evaluate((element) => element.getBoundingClientRect().left),
-    )
-    .toBeLessThan(initialPosition + 50);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(replay).toBeHidden();
-  await expect(truck).toBeVisible();
-});
-
-test("the hero driving shot starts on page load and supports pause and replay", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const heroTruck = page.locator(".hero-driving-truck");
-  const wheel = heroTruck.locator(".front-rim");
-  const initialPosition = await heroTruck.evaluate(
-    (element) => element.getBoundingClientRect().left,
-  );
-  const initialRotation = await wheel.evaluate(
-    (element) => getComputedStyle(element).transform,
-  );
-  await expect
-    .poll(
-      () =>
-        heroTruck.evaluate((element) => element.getBoundingClientRect().left),
-      { timeout: 5000 },
-    )
-    .toBeGreaterThan(initialPosition + 30);
-  await expect
-    .poll(() =>
-      wheel.evaluate((element) => getComputedStyle(element).transform),
-    )
-    .not.toBe(initialRotation);
-  await page.getByRole("button", { name: "Pause hero animation" }).click();
+  await expect(page.locator(".hero-image img")).toBeVisible();
+  await expect(page.locator(".convoy-route")).toHaveCount(1);
   await expect(
-    page.getByRole("button", { name: "Play hero animation" }),
-  ).toBeVisible();
-  const pausedTransform = await heroTruck.evaluate(
-    (element) => getComputedStyle(element).transform,
-  );
-  await page.waitForTimeout(200);
-  expect(
-    await heroTruck.evaluate((element) => getComputedStyle(element).transform),
-  ).toBe(pausedTransform);
-  await page.getByRole("button", { name: "Play hero animation" }).click();
-  const replay = page.getByRole("button", { name: "Replay hero animation" });
-  await expect(replay).toBeVisible({ timeout: 9000 });
-  const truckBounds = await heroTruck.evaluate((element) => ({
-    left: element.getBoundingClientRect().left,
-    right: element.getBoundingClientRect().right,
-    viewport: innerWidth,
-  }));
-  expect(truckBounds.left).toBeGreaterThanOrEqual(0);
-  expect(truckBounds.right).toBeLessThanOrEqual(truckBounds.viewport);
-  await replay.click();
-  await expect(
-    page.getByRole("button", { name: "Pause hero animation" }),
-  ).toBeVisible();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".hero-playback")).toBeHidden();
-  await expect(heroTruck).toBeVisible();
+    page.locator(".cinematic-road, .hero-playback, .contact-strip"),
+  ).toHaveCount(0);
+  const pictures = await page
+    .locator(".service-photo img, .preview-photo img")
+    .evaluateAll((images) =>
+      images.map((image) => {
+        const source = new URL(
+          (image as HTMLImageElement).src,
+          location.origin,
+        );
+        return source.searchParams.get("url") ?? source.pathname;
+      }),
+    );
+  expect(new Set(pictures).size).toBe(pictures.length);
 });
-
 test("the coastal convoy carries three different loaded trucks across the homepage", async ({
   page,
 }) => {
@@ -278,6 +209,33 @@ test("the coastal convoy carries three different loaded trucks across the homepa
     )
     .toBe(true);
   await page.getByRole("button", { name: "Pause convoy animation" }).click();
+  const alignment = await page
+    .locator(".convoy-rim-anchor")
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => {
+        const position = anchor.getBoundingClientRect();
+        const rim = anchor.firstElementChild!.getBoundingClientRect();
+        const truck = anchor.closest(".convoy-truck")!.getBoundingClientRect();
+        return {
+          centered:
+            Math.abs(position.x + position.width / 2 - rim.x - rim.width / 2) <
+              1 &&
+            Math.abs(
+              position.y + position.height / 2 - rim.y - rim.height / 2,
+            ) < 1,
+          contained:
+            position.left >= truck.left &&
+            position.right <= truck.right &&
+            position.top >= truck.top &&
+            position.bottom <= truck.bottom,
+          clipped: getComputedStyle(anchor).overflow === "hidden",
+        };
+      }),
+    );
+  expect(alignment).toHaveLength(6);
+  expect(
+    alignment.every((rim) => rim.centered && rim.contained && rim.clipped),
+  ).toBe(true);
   await expect(
     page.getByRole("button", { name: "Play convoy animation" }),
   ).toBeVisible();
@@ -298,19 +256,17 @@ test("mobile hero uses a portrait scene and all values have a dedicated page", a
   await expect
     .poll(() =>
       page
-        .locator(".hero-driving-backdrop img")
+        .locator(".hero-image img")
         .evaluate((image) => (image as HTMLImageElement).currentSrc),
     )
-    .toContain("hero-road-mobile.webp");
-  const bounds = await page
-    .locator(".hero-driving-truck")
-    .evaluate((element) => ({
-      left: element.getBoundingClientRect().left,
-      right: element.getBoundingClientRect().right,
-      viewport: innerWidth,
-    }));
-  expect(bounds.left).toBeGreaterThanOrEqual(0);
-  expect(bounds.right).toBeLessThanOrEqual(bounds.viewport);
+    .toContain("hero-mobile.webp");
+  const image = page.locator(".hero-image img");
+  await expect
+    .poll(() =>
+      image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await expect(image).toHaveCSS("object-fit", "contain");
   await page.getByRole("button", { name: "Open menu" }).click();
   await page
     .getByRole("navigation", { name: "Mobile navigation" })

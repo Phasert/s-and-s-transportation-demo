@@ -104,16 +104,12 @@ export function ConvoyRoute() {
           truck.querySelectorAll(".convoy-rim"),
           {
             rotation: 0,
-            xPercent: -50,
-            yPercent: -50,
           },
           {
             rotation: () =>
               (geometry().distance /
                 (Math.PI * truck.clientWidth * vehicles[index].diameter)) *
               360,
-            xPercent: -50,
-            yPercent: -50,
           },
           0,
         );
@@ -205,14 +201,20 @@ export function ConvoyRoute() {
             {vehicle.rims.map((rim) => (
               <span
                 key={rim.position}
-                className="convoy-rim"
+                className="convoy-rim-anchor"
                 style={{
                   left: rim.left + "%",
                   top: rim.top + "%",
                   width: rim.width + "%",
-                  backgroundImage: `url(/images/convoy-${vehicle.name}-${rim.position}.webp)`,
                 }}
-              />
+              >
+                <span
+                  className="convoy-rim"
+                  style={{
+                    backgroundImage: `url(/images/convoy-${vehicle.name}-${rim.position}.webp)`,
+                  }}
+                />
+              </span>
             ))}
           </div>
         ))}
