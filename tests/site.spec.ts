@@ -243,8 +243,42 @@ test("the coastal convoy carries three different loaded trucks across the homepa
   await expect(
     page.getByRole("button", { name: "Replay convoy animation" }),
   ).toBeVisible({ timeout: 12000 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(convoy).not.toBeInViewport();
+  await convoy.locator(".convoy-visibility").scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole("button", { name: "Pause convoy animation" }),
+  ).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".convoy-control")).toBeHidden();
+});
+
+test("convoy autoplays when the truck lane becomes visible on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const lane = page.locator(".convoy-visibility");
+  const control = page.locator(".convoy-control");
+  await page.evaluate(() => {
+    const top =
+      document.querySelector(".convoy-route")!.getBoundingClientRect().top +
+      scrollY;
+    window.scrollTo({ top: top - innerHeight + 100, behavior: "instant" });
+  });
+  await expect(lane).not.toBeInViewport();
+  await expect(control).toHaveAccessibleName("Play convoy animation");
+  await lane.scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole("button", { name: "Pause convoy animation" }),
+  ).toBeVisible({ timeout: 10000 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(control).toHaveAccessibleName("Play convoy animation");
+  await lane.scrollIntoViewIfNeeded();
+  await expect(control).toHaveAccessibleName("Pause convoy animation");
+  await control.click();
+  await expect(control).toHaveAccessibleName("Play convoy animation");
 });
 
 test("mobile hero uses a portrait scene and all values have a dedicated page", async ({

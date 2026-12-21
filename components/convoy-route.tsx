@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin, Pause, Play, RotateCcw } from "lucide-react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Tag } from "./common";
 
 const vehicles = [
@@ -49,6 +48,7 @@ type Playback = "ready" | "playing" | "paused" | "complete";
 export function ConvoyRoute() {
   const section = useRef<HTMLElement>(null);
   const drive = useRef<gsap.core.Timeline | null>(null);
+  const pausedByUser = useRef(false);
   const [playback, setPlayback] = useState<Playback>("ready");
   const [assetsReady, setAssetsReady] = useState(false);
 
@@ -56,13 +56,33 @@ export function ConvoyRoute() {
     const root = section.current;
     if (!root) return;
     let active = true;
-    const ready = Promise.allSettled(
-      Array.from(root.querySelectorAll("img")).map((image) => image.decode()),
+    const images = Array.from(root.querySelectorAll("img"));
+    let ready: Promise<void> | undefined;
+    function prepareScene() {
+      if (!ready) {
+        // Promote the lazy images as the section approaches the viewport,
+        // so autoplay never waits for a manual interaction to load the trucks.
+        images.forEach((image) => {
+          image.loading = "eager";
+        });
+        ready = Promise.allSettled(images.map((image) => image.decode())).then(
+          () => {
+            if (active) setAssetsReady(true);
+          },
+        );
+      }
+      return ready;
+    }
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void prepareScene();
+          preload.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
     );
-    void ready.then(() => {
-      if (active) setAssetsReady(true);
-    });
-    gsap.registerPlugin(ScrollTrigger);
+    preload.observe(root);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const track = root.querySelector<HTMLElement>(".convoy-track")!;
@@ -118,16 +138,36 @@ export function ConvoyRoute() {
       timeline.fromTo(progress, { scaleX: 0 }, { scaleX: 1 }, 0);
       drive.current = timeline;
 
-      const trigger = ScrollTrigger.create({
-        trigger: root,
-        start: "top 76%",
-        once: true,
-        onEnter: () => {
-          void ready.then(() => {
-            if (active && drive.current === timeline) timeline.play();
-          });
+      // Observe the driving lane itself. Watching the heading can start and
+      // finish the animation before a visitor on a phone reaches the trucks.
+      let inView = false;
+      const visibility = new IntersectionObserver(
+        ([entry]) => {
+          const visible =
+            entry.isIntersecting && entry.intersectionRatio >= 0.15;
+          if (visible === inView) return;
+          inView = visible;
+          if (inView) {
+            void prepareScene().then(() => {
+              if (
+                !active ||
+                !inView ||
+                pausedByUser.current ||
+                drive.current !== timeline
+              )
+                return;
+              if (timeline.progress() >= 1) timeline.restart();
+              else timeline.play();
+              setPlayback("playing");
+            });
+          } else if (timeline.isActive()) {
+            timeline.pause();
+            setPlayback("paused");
+          }
         },
-      });
+        { threshold: [0, 0.15] },
+      );
+      visibility.observe(root.querySelector(".convoy-visibility")!);
       let width = track.clientWidth;
       const resize = new ResizeObserver(() => {
         if (width === track.clientWidth) return;
@@ -138,13 +178,14 @@ export function ConvoyRoute() {
       resize.observe(track);
       return () => {
         resize.disconnect();
-        trigger.kill();
+        visibility.disconnect();
         timeline.kill();
         drive.current = null;
       };
     });
     return () => {
       active = false;
+      preload.disconnect();
       media.revert();
     };
   }, []);
@@ -153,12 +194,15 @@ export function ConvoyRoute() {
     const timeline = drive.current;
     if (!timeline) return;
     if (timeline.progress() >= 1) {
+      pausedByUser.current = false;
       timeline.restart();
       setPlayback("playing");
     } else if (timeline.paused()) {
+      pausedByUser.current = false;
       timeline.play();
       setPlayback("playing");
     } else {
+      pausedByUser.current = true;
       timeline.pause();
       setPlayback("paused");
     }
@@ -220,6 +264,7 @@ export function ConvoyRoute() {
         ))}
       </div>
       <div className="convoy-shade" aria-hidden="true" />
+      <div className="convoy-visibility" aria-hidden="true" />
       <div className="wrap convoy-copy" data-reveal>
         <Tag>WHERE WE GO</Tag>
         <h2 id="convoy-title">

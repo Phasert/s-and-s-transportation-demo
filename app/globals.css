@@ -1917,6 +1917,12 @@ p {
   overflow: hidden;
   z-index: 0;
 }
+.convoy-visibility {
+  position: absolute;
+  inset: auto 0 15%;
+  height: 32%;
+  pointer-events: none;
+}
 .convoy-backdrop {
   position: absolute;
   inset: 0 -5%;
